@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Obfuscator - Secure URL Protection Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            padding: 30px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .result.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .result h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .result-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+
+        .result-item strong {
+            display: inline-block;
+            min-width: 120px;
+            color: #495057;
+        }
+
+        .copy-btn {
+            margin-left: 10px;
+            padding: 5px 10px;
+            font-size: 0.8em;
+            background: #6c757d;
+        }
+
+        .copy-btn:hover {
+            background: #5a6268;
+        }
+
+        .decoy-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .decoy-item {
+            padding: 8px;
+            border-bottom: 1px solid #e9ecef;
+            font-family: monospace;
+        }
+
+        .decoy-item:last-child {
+            border-bottom: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 URL Obfuscator</h1>
+            <p>Secure your websites with advanced URL obfuscation techniques</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('obfuscate')">Obfuscate URL</button>
+            <button class="tab" onclick="showTab('deobfuscate')">Deobfuscate URL</button>
+            <button class="tab" onclick="showTab('decoys')">Generate Decoys</button>
+        </div>
+
+        <!-- Obfuscate Tab -->
+        <div id="obfuscate" class="tab-content active">
+            <div class="info-box">
+                <h4>URL Obfuscation Methods</h4>
+                <p><strong>Base64:</strong> Simple encoding, good for basic obfuscation<br>
+                <strong>Hex:</strong> Hexadecimal encoding, harder to recognize<br>
+                <strong>Custom:</strong> Custom character mapping, unique per session<br>
+                <strong>Time-based:</strong> Includes expiration time and HMAC signature for security<br>
+                <strong>Multi-layer:</strong> Combines multiple methods for maximum security</p>
+            </div>
+
+            <form id="obfuscateForm">
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="url">URL to Obfuscate:</label>
+                            <input type="url" id="url" name="url" placeholder="https://webmail-auth098.peninsullauniversesa.it.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="method">Obfuscation Method:</label>
+                            <select id="method" name="method">
+                                <option value="base64">Base64 Encoding</option>
+                                <option value="hex">Hexadecimal Encoding</option>
+                                <option value="custom">Custom Mapping</option>
+                                <option value="time">Time-based (Secure)</option>
+                                <option value="multi">Multi-layer (Maximum Security)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="form-group" id="timeGroup" style="display: none;">
+                            <label for="timeMinutes">Validity Time (minutes):</label>
+                            <input type="number" id="timeMinutes" name="timeMinutes" value="60" min="1" max="1440">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">🔒 Obfuscate URL</button>
+            </form>
+
+            <div class="loading" id="obfuscateLoading">
+                <div class="spinner"></div>
+                <p>Obfuscating URL...</p>
+            </div>
+
+            <div id="obfuscateResult"></div>
+        </div>
+
+        <!-- Deobfuscate Tab -->
+        <div id="deobfuscate" class="tab-content">
+            <div class="info-box">
+                <h4>URL Deobfuscation</h4>
+                <p>Enter the obfuscated URL and select the method used to encode it. For time-based tokens, you'll need the secret key.</p>
+            </div>
+
+            <form id="deobfuscateForm">
+                <div class="form-group">
+                    <label for="obfuscatedUrl">Obfuscated URL:</label>
+                    <textarea id="obfuscatedUrl" name="obfuscatedUrl" placeholder="Enter the obfuscated URL here..." required></textarea>
+                </div>
+                
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="deobfuscateMethod">Obfuscation Method Used:</label>
+                        <select id="deobfuscateMethod" name="deobfuscateMethod">
+                            <option value="base64">Base64 Encoding</option>
+                            <option value="hex">Hexadecimal Encoding</option>
+                            <option value="custom">Custom Mapping</option>
+                            <option value="time">Time-based</option>
+                            <option value="multi">Multi-layer</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="secretKeyGroup" style="display: none;">
+                        <label for="secretKey">Secret Key (for time-based):</label>
+                        <input type="text" id="secretKey" name="secretKey" placeholder="Enter the secret key">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">🔓 Deobfuscate URL</button>
+            </form>
+
+            <div class="loading" id="deobfuscateLoading">
+                <div class="spinner"></div>
+                <p>Deobfuscating URL...</p>
+            </div>
+
+            <div id="deobfuscateResult"></div>
+        </div>
+
+        <!-- Decoys Tab -->
+        <div id="decoys" class="tab-content">
+            <div class="info-box">
+                <h4>Decoy URL Generation</h4>
+                <p>Generate similar-looking URLs to confuse attackers and hide the real endpoint. This helps prevent enumeration attacks.</p>
+            </div>
+
+            <form id="decoysForm">
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="urlPattern">URL Pattern:</label>
+                            <input type="text" id="urlPattern" name="urlPattern" placeholder="webmail-auth098.peninsullauniversesa.it.com" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="form-group">
+                            <label for="decoyCount">Number of Decoys (1-50):</label>
+                            <input type="number" id="decoyCount" name="decoyCount" value="10" min="1" max="50" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">🎭 Generate Decoy URLs</button>
+            </form>
+
+            <div class="loading" id="decoysLoading">
+                <div class="spinner"></div>
+                <p>Generating decoy URLs...</p>
+            </div>
+
+            <div id="decoysResult"></div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to selected tab
+            event.target.classList.add('active');
+        }
+
+        // Show/hide time-based options
+        document.getElementById('method').addEventListener('change', function() {
+            const timeGroup = document.getElementById('timeGroup');
+            if (this.value === 'time') {
+                timeGroup.style.display = 'block';
+            } else {
+                timeGroup.style.display = 'none';
+            }
+        });
+
+        // Show/hide secret key for deobfuscation
+        document.getElementById('deobfuscateMethod').addEventListener('change', function() {
+            const secretKeyGroup = document.getElementById('secretKeyGroup');
+            if (this.value === 'time') {
+                secretKeyGroup.style.display = 'block';
+            } else {
+                secretKeyGroup.style.display = 'none';
+            }
+        });
+
+        // Copy to clipboard function
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        // Obfuscate form handler
+        document.getElementById('obfuscateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const loading = document.getElementById('obfuscateLoading');
+            const result = document.getElementById('obfuscateResult');
+            
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            const formData = new FormData(this);
+            const data = {
+                url: formData.get('url'),
+                method: formData.get('method'),
+                time_minutes: parseInt(formData.get('timeMinutes')) || 60
+            };
+            
+            fetch('/obfuscate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                
+                if (data.error) {
+                    result.innerHTML = `<div class="result error"><h3>Error</h3><p>${data.error}</p></div>`;
+                } else {
+                    let html = `<div class="result">
+                        <h3>Obfuscation Result</h3>
+                        <div class="result-item">
+                            <strong>Original:</strong> ${data.original}
+                        </div>
+                        <div class="result-item">
+                            <strong>Method:</strong> ${data.method}
+                        </div>
+                        <div class="result-item">
+                            <strong>Obfuscated:</strong> ${data.obfuscated}
+                            <button class="copy-btn btn" onclick="copyToClipboard('${data.obfuscated}')">Copy</button>
+                        </div>`;
+                    
+                    if (data.token) {
+                        html += `<div class="result-item">
+                            <strong>Token:</strong> ${data.token}
+                            <button class="copy-btn btn" onclick="copyToClipboard('${data.token}')">Copy</button>
+                        </div>`;
+                    }
+                    
+                    if (data.expires_in) {
+                        html += `<div class="result-item"><strong>Expires in:</strong> ${data.expires_in}</div>`;
+                    }
+                    
+                    if (data.secret_key) {
+                        html += `<div class="result-item">
+                            <strong>Secret Key:</strong> ${data.secret_key}
+                            <button class="copy-btn btn" onclick="copyToClipboard('${data.secret_key}')">Copy</button>
+                        </div>`;
+                    }
+                    
+                    if (data.layers) {
+                        html += `<div class="result-item"><strong>Layers:</strong> ${data.layers}</div>`;
+                    }
+                    
+                    html += '</div>';
+                    result.innerHTML = html;
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                result.innerHTML = `<div class="result error"><h3>Error</h3><p>Request failed: ${error.message}</p></div>`;
+            });
+        });
+
+        // Deobfuscate form handler
+        document.getElementById('deobfuscateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const loading = document.getElementById('deobfuscateLoading');
+            const result = document.getElementById('deobfuscateResult');
+            
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            const formData = new FormData(this);
+            const data = {
+                obfuscated: formData.get('obfuscatedUrl'),
+                method: formData.get('deobfuscateMethod'),
+                secret_key: formData.get('secretKey') || ''
+            };
+            
+            fetch('/deobfuscate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                
+                if (data.error) {
+                    result.innerHTML = `<div class="result error"><h3>Error</h3><p>${data.error}</p></div>`;
+                } else {
+                    result.innerHTML = `<div class="result">
+                        <h3>Deobfuscation Result</h3>
+                        <div class="result-item">
+                            <strong>Original URL:</strong> ${data.original}
+                            <button class="copy-btn btn" onclick="copyToClipboard('${data.original}')">Copy</button>
+                        </div>
+                        <div class="result-item">
+                            <strong>Method Used:</strong> ${data.method}
+                        </div>
+                    </div>`;
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                result.innerHTML = `<div class="result error"><h3>Error</h3><p>Request failed: ${error.message}</p></div>`;
+            });
+        });
+
+        // Decoys form handler
+        document.getElementById('decoysForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const loading = document.getElementById('decoysLoading');
+            const result = document.getElementById('decoysResult');
+            
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            const formData = new FormData(this);
+            const data = {
+                url_pattern: formData.get('urlPattern'),
+                count: parseInt(formData.get('decoyCount'))
+            };
+            
+            fetch('/decoys', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                
+                if (data.error) {
+                    result.innerHTML = `<div class="result error"><h3>Error</h3><p>${data.error}</p></div>`;
+                } else {
+                    let html = `<div class="result">
+                        <h3>Generated ${data.count} Decoy URLs</h3>
+                        <div class="result-item">
+                            <strong>Based on pattern:</strong> ${data.pattern}
+                        </div>
+                        <div class="decoy-list">`;
+                    
+                    data.decoys.forEach((decoy, index) => {
+                        html += `<div class="decoy-item">${index + 1}. ${decoy}</div>`;
+                    });
+                    
+                    html += '</div></div>';
+                    result.innerHTML = html;
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                result.innerHTML = `<div class="result error"><h3>Error</h3><p>Request failed: ${error.message}</p></div>`;
+            });
+        });
+    </script>
+</body>
+</html>
